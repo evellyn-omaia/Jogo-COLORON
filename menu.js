@@ -4,9 +4,6 @@ import {
   getDatabase,
   ref,
   get,
-  query,
-  orderByChild,
-  limitToLast,
 } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -203,64 +200,44 @@ document.getElementById(
   "rankingLista"
 );
 
-btnRanking.onclick =
-async () => {
+btnRanking.onclick = async () => {
+  rankingPopup.style.display = "flex";
 
-  rankingPopup.style.display =
-  "flex";
+  rankingLista.innerHTML = "<p>Carregando...</p>";
 
-  rankingLista.innerHTML =
-  "<p>Carregando...</p>";
+  const snapshot = await get(ref(db, "ranking"));
 
- const snapshot =
-await get(ref(db, "ranking"));
+  let ranking = [];
 
-let ranking = [];
+  if (snapshot.exists()) {
+    snapshot.forEach((usuario) => {
+      const dados = usuario.val();
 
-snapshot.forEach((usuario)=>{
+      ranking.push({
+        nome: dados.nome || usuario.key,
+        score: dados.score || 0,
+      });
+    });
+  }
 
-  let maior = 0;
+  ranking.sort((a, b) => b.score - a.score);
 
-  usuario.forEach((pontuacao)=>{
-
-    const dados =
-    pontuacao.val();
-
-    if(dados.score > maior){
-
-      maior = dados.score;
-    }
-  });
-
-  ranking.push({
-
-    nome: usuario.key,
-    score: maior,
-  });
-});
-
-ranking.sort(
-  (a,b)=>b.score-a.score
-);
-
-ranking = ranking.slice(0,20);
+  ranking = ranking.slice(0, 20);
 
   rankingLista.innerHTML = "";
 
-  ranking.forEach((p,i)=>{
+  if (ranking.length === 0) {
+    rankingLista.innerHTML = "<p>Nenhuma pontuação ainda.</p>";
+    return;
+  }
 
+  ranking.forEach((p, i) => {
     rankingLista.innerHTML += `
-
       <div class="rankItem">
-
-        <span>#${i+1}</span>
-
+        <span>#${i + 1}</span>
         <strong>${p.nome}</strong>
-
         <b>${p.score}</b>
-
       </div>
-
     `;
   });
 };

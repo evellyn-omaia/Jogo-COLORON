@@ -3,13 +3,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/fireba
 import {
   getDatabase,
   ref,
-  push,
   set,
   get,
-  query,
-  orderByChild,
-  limitToLast,
-}from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAoiFKvCDF-5UBTOdzUYR3jFoHZJhpN7Kk",
@@ -158,19 +154,21 @@ window.addEventListener("keydown", async (e) => {
   }
 
   // ================= ABRIR RANKING =================
-  if (estado === "gameover" && e.key === "Enter") {
-    if (!salvou && !salvando) {
-      salvando = true;
+if (estado === "gameover" && e.key === "Enter") {
+  if (!salvou && !salvando) {
+    salvando = true;
 
-      await salvarRankingOnline();
+    await salvarRankingOnline();
 
-      salvou = true;
+    salvou = true;
 
-      salvando = false;
-    }
-
-    estado = "ranking";
+    salvando = false;
+  } else {
+    await carregarRankingOnline();
   }
+
+  estado = "ranking";
+}
 
   // ================= RANKING -> REINICIAR =================
   if (estado === "ranking" && e.key.toLowerCase() === "r") {
@@ -334,67 +332,53 @@ function update() {
 
 // ================= RANKING =================
 async function salvarRankingOnline() {
-
   if (score <= 0 || salvou) return;
 
   try {
+    const jogadorRef = ref(db, `ranking/${nickname}`);
 
-    // REFERÊNCIA DO JOGADOR
-    const jogadorRef = ref(
-      db,
-      `ranking/${nickname}`
-    );
+    const snapshot = await get(jogadorRef);
 
-    // NOVA PONTUAÇÃO
-    const novaPontuacaoRef =
-    push(jogadorRef);
+    let maiorPontuacaoAntiga = 0;
 
-    // SALVAR SCORE
-    await set(novaPontuacaoRef, {
-      score: score,
-      data: Date.now(),
+    if (snapshot.exists()) {
+      maiorPontuacaoAntiga = snapshot.val().score || 0;
+    }
+
+    if (score > maiorPontuacaoAntiga) {
+      await set(jogadorRef, {
+        nome: nickname,
+        score: score,
+        data: Date.now(),
+      });
+    }
+
+    await carregarRankingOnline();
+
+  } catch (erro) {
+    console.error("Erro ao salvar ranking:", erro);
+  }
+}
+
+async function carregarRankingOnline() {
+  const snapshot = await get(ref(db, "ranking"));
+
+  let lista = [];
+
+  if (snapshot.exists()) {
+    snapshot.forEach((usuario) => {
+      const dados = usuario.val();
+
+      lista.push({
+        nome: dados.nome || usuario.key,
+        score: dados.score || 0,
+      });
     });
-
-  } catch (e) {
-
-    console.error(e);
   }
 
-  // ================= RANKING GLOBAL =================
+  lista.sort((a, b) => b.score - a.score);
 
-  const snapshot =
-  await get(ref(db, "ranking"));
-
-  const melhores = [];
-
-  snapshot.forEach((usuario)=>{
-
-    let maior = 0;
-
-    usuario.forEach((pontuacao)=>{
-
-      const dados =
-      pontuacao.val();
-
-      if(dados.score > maior){
-
-        maior = dados.score;
-      }
-    });
-
-    melhores.push({
-      nome: usuario.key,
-      score: maior,
-    });
-  });
-
-  ranking = melhores;
-
-  ranking.sort(
-    (a,b)=>b.score-a.score
-  );
-
-  ranking = ranking.slice(0,5);
+  ranking = lista.slice(0, 5);
 }
 
 const scoreText = document.getElementById("score");
