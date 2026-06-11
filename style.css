@@ -446,15 +446,15 @@ margin-left: 85px;
 
 #rankingPopup {
   position: fixed;
-
   inset: 0;
 
   background: rgba(0, 0, 0, 0.6);
 
   display: none;
-
   justify-content: center;
   align-items: center;
+
+  padding: 20px;
 
   z-index: 9999;
 }
@@ -462,6 +462,7 @@ margin-left: 85px;
 #rankingBox {
   width: 90%;
   max-width: 450px;
+  max-height: 80vh;
 
   padding: 30px;
 
@@ -472,41 +473,70 @@ margin-left: 85px;
   color: white;
 
   backdrop-filter: blur(15px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
 }
 
-.rankItem{
+#rankingBox h2 {
+  text-align: center;
 
-  display:flex;
+  margin-bottom: 15px;
 
-  justify-content:space-between;
-  align-items:center;
-
-  padding:14px 18px;
-
-  margin-top:12px;
-
-  border-radius:16px;
-
-  background:
-  rgba(255,255,255,0.06);
-
-  border:
-  1px solid rgba(255,255,255,0.05);
+  flex-shrink: 0;
 }
 
-.rankItem span{
+#rankingLista {
+  max-height: 55vh;
 
-  color:#60a5fa;
+  overflow-y: auto;
+  overflow-x: hidden;
 
-  font-weight:700;
+  padding-right: 8px;
 }
 
-.rankItem strong{
-
-  color:white;
+#rankingLista::-webkit-scrollbar {
+  width: 8px;
 }
 
-.rankItem b{
+#rankingLista::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+  border-radius: 10px;
+}
 
-  color:#facc15;
+#rankingLista::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.rankItem {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 14px 18px;
+
+  margin-top: 12px;
+
+  border-radius: 16px;
+
+  background: rgba(255, 255, 255, 0.06);
+
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.rankItem span {
+  color: #60a5fa;
+  font-weight: 700;
+}
+
+.rankItem strong {
+  color: white;
+}
+
+.rankItem b {
+  color: #facc15;
 }
